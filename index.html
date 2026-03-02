@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FairScale Reviews</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@privy-io/js-sdk-core@latest/dist/umd/index.js"></script>
+  <style>
+    @font-face { font-family: 'Advercase'; src: url('assets/Advercase-Regular.ttf') format('truetype'); }
+    @font-face { font-family: 'Advercase'; src: url('assets/Advercase-Bold.ttf') format('truetype'); font-weight: 700; }
+
+    :root {
+      --bg: #050505;
+      --bg-elevated: #0c0c0c;
+      --card: #111111;
+      --card-hover: #161616;
+      --border: #1a1a1a;
+      --border-light: #252525;
+      --primary: #e8d4c4;
+      --primary-dim: #c4b0a0;
+      --accent: #4a9079;
+      --accent-bright: #5cb896;
+      --gold: #d4a853;
+      --text: #ffffff;
+      --text-secondary: #a0a0a0;
+      --text-dim: #606060;
+      --negative: #e85050;
+      --positive: #50c878;
+      --star: #fbbf24;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* Gradient background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 600px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(74, 144, 121, 0.08) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(5, 5, 5, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-family: 'Advercase', serif;
+      font-size: 1.4rem;
+      color: var(--primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--primary));
+      border-radius: 8px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-link {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .nav-link:hover { color: var(--text); background: var(--card); }
+    .nav-link.active { color: var(--primary); background: rgba(232, 212, 196, 0.1); }
+
+    .btn {
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      font-size: 0.9rem;
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--bg);
+    }
+    .btn-primary:hover { background: var(--primary-dim); transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: var(--card-hover); border-color: var(--border-light); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: var(--text);
+    }
+    .btn-accent:hover { background: var(--accent-bright); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 12px;
+    }
+    .btn-ghost:hover { color: var(--text); background: var(--card); }
+
+    /* Main Content */
+    .main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 60px 0 80px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: rgba(74, 144, 121, 0.15);
+      border: 1px solid rgba(74, 144, 121, 0.3);
+      border-radius: 100px;
+      font-size: 0.8rem;
+      color: var(--accent-bright);
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-family: 'Advercase', serif;
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin: 0 auto 32px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Search */
+    .search-container {
+      max-width: 600px;
+      margin: 0 auto 60px;
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 18px 24px 18px 56px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      font-size: 1.1rem;
+      color: var(--text);
+      transition: all 0.2s;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(74, 144, 121, 0.15);
+    }
+
+    .search-input::placeholder { color: var(--text-dim); }
+
+    .search-icon {
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+    }
+
+    /* Stats Row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 60px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-family: 'Advercase', serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    /* Sections */
+    .section {
+      margin-bottom: 60px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-family: 'Advercase', serif;
+      font-size: 1.5rem;
+      color: var(--primary);
+    }
+
+    /* Target Cards */
+    .targets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+
+    .target-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .target-card:hover {
+      background: var(--card-hover);
+      border-color: var(--border-light);
+      transform: translateY(-2px);
+    }
+
+    .target-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .target-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .target-avatar {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--accent), var(--primary));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Advercase', serif;
+      font-size: 1.2rem;
+      color: var(--bg);
+    }
+
+    .target-name {
+      font-weight: 600;
+      font-size: 1.1rem;
+      margin-bottom: 2px;
+    }
+
+    .target-handle {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .target-rating {
+      text-align: right;
+    }
+
+    .rating-value {
+      font-family: 'Advercase', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .rating-count {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    .target-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .target-stat {
+      text-align: center;
+    }
+
+    .target-stat-value {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .target-stat-label {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Stars */
+    .stars {
+      display: flex;
+      gap: 2px;
+    }
+
+    .star {
+      color: var(--border-light);
+      font-size: 1.2rem;
+    }
+
+    .star.filled { color: var(--star); }
+
+    /* Review Form Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      padding: 24px 24px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-family: 'Advercase', serif;
+      font-size: 1.3rem;
+      color: var(--primary);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 4px;
+      line-height: 1;
+    }
+
+    .modal-close:hover { color: var(--text); }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      color: var(--text);
+      transition: all 0.2s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .form-input::placeholder { color: var(--text-dim); }
+
+    textarea.form-input {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .star-rating {
+      display: flex;
+      gap: 8px;
+    }
+
+    .star-rating .star {
+      font-size: 2rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .star-rating .star:hover { transform: scale(1.1); }
+
+    .category-ratings {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .category-rating {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .category-label {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .category-stars {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .category-stars .star {
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    /* Connection Status */
+    .connection-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .connection-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .connection-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--negative);
+    }
+
+    .connection-dot.connected { background: var(--positive); }
+
+    .wallet-address {
+      font-family: monospace;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .fairscore-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: rgba(74, 144, 121, 0.15);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--accent-bright);
+    }
+
+    /* Reviews List */
+    .reviews-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .review-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .review-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .reviewer-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .reviewer-avatar {
+      width: 36px;
+      height: 36px;
+      background: var(--border);
+      border-radius: 8px;
+    }
+
+    .reviewer-wallet {
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .reviewer-score {
+      font-size: 0.75rem;
+      color: var(--accent);
+    }
+
+    .review-rating {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .review-body {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .review-themes {
+      display: flex;
+      gap: 6px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .theme-tag {
+      padding: 4px 10px;
+      background: rgba(74, 144, 121, 0.1);
+      border-radius: 6px;
+      font-size: 0.75rem;
+      color: var(--accent);
+    }
+
+    .review-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    .sentiment-indicator {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sentiment-indicator.positive { color: var(--positive); }
+    .sentiment-indicator.negative { color: var(--negative); }
+
+    /* Remaining reviews indicator */
+    .reviews-remaining {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .reviews-remaining strong {
+      color: var(--accent-bright);
+    }
+
+    /* Toast notifications */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      padding: 14px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.9rem;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      animation: slideIn 0.3s ease;
+    }
+
+    .toast.success { border-color: var(--positive); }
+    .toast.error { border-color: var(--negative); }
+
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 24px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-bottom: 16px;
+    }
+
+    .footer-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover { color: var(--primary); }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 2.5rem; }
+      .hero p { font-size: 1rem; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .targets-grid { grid-template-columns: 1fr; }
+      .category-ratings { grid-template-columns: 1fr; }
+    }
+
+    /* Loading state */
+    .skeleton {
+      background: linear-gradient(90deg, var(--card) 25%, var(--card-hover) 50%, var(--card) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 8px;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 60px 24px;
+      color: var(--text-dim);
+    }
+
+    .empty-state-icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+    }
+
+    .empty-state h3 {
+      font-size: 1.2rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a href="/" class="logo">
+        <div class="logo-icon"></div>
+        FairScale Reviews
+      </a>
+      <nav class="nav">
+        <a href="#" class="nav-link active">Discover</a>
+        <a href="#" class="nav-link" data-tab="my-reviews">My Reviews</a>
+        <button class="btn btn-primary" id="connectBtn">Connect Wallet</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Connection Bar (shown when connected) -->
+    <div class="connection-bar" id="connectionBar" style="display: none;">
+      <div class="connection-info">
+        <div class="connection-dot connected"></div>
+        <span class="wallet-address" id="walletDisplay">0x1234...5678</span>
+        <div class="fairscore-badge">
+          <span>FairScore:</span>
+          <strong id="fairscoreDisplay">--</strong>
+        </div>
+      </div>
+      <div class="reviews-remaining">
+        Reviews today: <strong id="remainingDisplay">3</strong>/3
+      </div>
+    </div>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-badge">
+        <span>⭐</span>
+        <span>Reputation-Weighted Reviews</span>
+      </div>
+      <h1>Trust, Verified</h1>
+      <p>Review projects on Solana. Your FairScore determines your review weight. Higher reputation = more influence.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="openReviewModal()">Write a Review</button>
+        <button class="btn btn-secondary">How it Works</button>
+      </div>
+    </section>
+
+    <!-- Search -->
+    <div class="search-container">
+      <div class="search-box">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.35-4.35"></path>
+        </svg>
+        <input type="text" class="search-input" placeholder="Search @handle to see reviews..." id="searchInput">
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row" id="statsRow">
+      <div class="stat-card">
+        <div class="stat-value" id="statReviews">0</div>
+        <div class="stat-label">Total Reviews</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statTargets">0</div>
+        <div class="stat-label">Projects Rated</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statReviewers">0</div>
+        <div class="stat-label">Reviewers</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statAvgRating">0.0</div>
+        <div class="stat-label">Avg Rating</div>
+      </div>
+    </div>
+
+    <!-- Top Rated -->
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Top Rated</h2>
+        <button class="btn btn-ghost">View All →</button>
+      </div>
+      <div class="targets-grid" id="topTargets">
+        <div class="empty-state">
+          <div class="empty-state-icon">📝</div>
+          <h3>No reviews yet</h3>
+          <p>Be the first to review a project!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent Reviews -->
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Recent Reviews</h2>
+      </div>
+      <div class="reviews-list" id="recentReviews">
+        <div class="empty-state">
+          <div class="empty-state-icon">💬</div>
+          <h3>No reviews yet</h3>
+          <p>Connect your wallet and submit the first review!</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-links">
+      <a href="https://fairscale.xyz">FairScale</a>
+      <a href="https://docs.fairscale.xyz">Docs</a>
+      <a href="https://twitter.com/fairscalexyz">Twitter</a>
+    </div>
+    <p>FairScores for the agentic economy</p>
+  </footer>
+
+  <!-- Review Modal -->
+  <div class="modal-overlay" id="reviewModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Write a Review</h3>
+        <button class="modal-close" onclick="closeReviewModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Twitter/X Handle</label>
+          <input type="text" class="form-input" id="targetHandle" placeholder="@company">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Overall Rating</label>
+          <div class="star-rating" id="starRating">
+            <span class="star" data-value="1">☆</span>
+            <span class="star" data-value="2">☆</span>
+            <span class="star" data-value="3">☆</span>
+            <span class="star" data-value="4">☆</span>
+            <span class="star" data-value="5">☆</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Category Ratings (Optional)</label>
+          <div class="category-ratings">
+            <div class="category-rating">
+              <div class="category-label">Reliability</div>
+              <div class="category-stars" data-category="reliability">
+                <span class="star" data-value="1">☆</span>
+                <span class="star" data-value="2">☆</span>
+                <span class="star" data-value="3">☆</span>
+                <span class="star" data-value="4">☆</span>
+                <span class="star" data-value="5">☆</span>
+              </div>
+            </div>
+            <div class="category-rating">
+              <div class="category-label">Communication</div>
+              <div class="category-stars" data-category="communication">
+                <span class="star" data-value="1">☆</span>
+                <span class="star" data-value="2">☆</span>
+                <span class="star" data-value="3">☆</span>
+                <span class="star" data-value="4">☆</span>
+                <span class="star" data-value="5">☆</span>
+              </div>
+            </div>
+            <div class="category-rating">
+              <div class="category-label">Quality</div>
+              <div class="category-stars" data-category="quality">
+                <span class="star" data-value="1">☆</span>
+                <span class="star" data-value="2">☆</span>
+                <span class="star" data-value="3">☆</span>
+                <span class="star" data-value="4">☆</span>
+                <span class="star" data-value="5">☆</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Your Review</label>
+          <textarea class="form-input" id="reviewComment" placeholder="Share your experience..."></textarea>
+        </div>
+
+        <button class="btn btn-accent" style="width: 100%;" onclick="submitReview()">
+          Submit Review
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // =============================================================================
+    // CONFIGURATION - UPDATE THESE
+    // =============================================================================
+    const API_URL = 'https://fairscale-reviews-api-production.up.railway.app';
+    const PRIVY_APP_ID = 'YOUR_PRIVY_APP_ID'; // Get from privy.io dashboard
+
+    // =============================================================================
+    // STATE
+    // =============================================================================
+    let wallet = null;
+    let fairscore = null;
+    let remaining = 3;
+    let ratings = { overall: 0, reliability: 0, communication: 0, quality: 0 };
+    let privyClient = null;
+
+    // =============================================================================
+    // PRIVY INTEGRATION
+    // =============================================================================
+    async function initPrivy() {
+      try {
+        // For production, use actual Privy SDK
+        // This is a scaffold - Privy requires proper React/JS SDK setup
+        console.log('Privy App ID:', PRIVY_APP_ID);
+        
+        // Check if Privy is loaded
+        if (typeof window.Privy !== 'undefined') {
+          privyClient = new window.Privy({
+            appId: PRIVY_APP_ID,
+          });
+        }
+      } catch (e) {
+        console.log('Privy not loaded, using demo mode');
+      }
+    }
+
+    async function connectWallet() {
+      const btn = document.getElementById('connectBtn');
+      btn.textContent = 'Connecting...';
+      btn.disabled = true;
+
+      try {
+        // Try Privy first
+        if (privyClient) {
+          const user = await privyClient.login();
+          wallet = user.wallet?.address;
+        } else {
+          // Fallback: Check for Phantom
+          if (window.solana && window.solana.isPhantom) {
+            const resp = await window.solana.connect();
+            wallet = resp.publicKey.toString();
+          } else {
+            // Demo mode
+            wallet = 'Demo' + Math.random().toString(36).slice(2, 12);
+            showToast('Demo mode - connect Phantom for real wallet', 'info');
+          }
+        }
+
+        // Fetch FairScore and eligibility
+        const res = await fetch(`${API_URL}/can-review?wallet=${wallet}`);
+        const data = await res.json();
+
+        if (data.allowed !== false) {
+          fairscore = data.fairscore || 50;
+          remaining = data.remaining || 3;
+
+          document.getElementById('connectionBar').style.display = 'flex';
+          document.getElementById('walletDisplay').textContent = 
+            wallet.slice(0, 6) + '...' + wallet.slice(-4);
+          document.getElementById('fairscoreDisplay').textContent = fairscore;
+          document.getElementById('remainingDisplay').textContent = remaining;
+          
+          btn.textContent = 'Connected';
+          btn.classList.remove('btn-primary');
+          btn.classList.add('btn-secondary');
+          
+          showToast('Wallet connected!', 'success');
+        } else {
+          showToast(data.reason || 'Cannot connect', 'error');
+          btn.textContent = 'Connect Wallet';
+          btn.disabled = false;
+        }
+      } catch (e) {
+        console.error('Connection error:', e);
+        showToast('Connection failed', 'error');
+        btn.textContent = 'Connect Wallet';
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById('connectBtn').addEventListener('click', connectWallet);
+
+    // =============================================================================
+    // STAR RATINGS
+    // =============================================================================
+    function setupStarRating(container, category) {
+      const stars = container.querySelectorAll('.star');
+
+      stars.forEach((star, index) => {
+        star.addEventListener('click', () => {
+          const value = index + 1;
+          ratings[category] = value;
+
+          stars.forEach((s, i) => {
+            s.textContent = i < value ? '★' : '☆';
+            s.classList.toggle('filled', i < value);
+          });
+        });
+
+        star.addEventListener('mouseenter', () => {
+          stars.forEach((s, i) => {
+            s.textContent = i <= index ? '★' : '☆';
+          });
+        });
+
+        star.addEventListener('mouseleave', () => {
+          stars.forEach((s, i) => {
+            s.textContent = i < ratings[category] ? '★' : '☆';
+          });
+        });
+      });
+    }
+
+    // Initialize all star ratings
+    setupStarRating(document.getElementById('starRating'), 'overall');
+    document.querySelectorAll('.category-stars').forEach(container => {
+      setupStarRating(container, container.dataset.category);
+    });
+
+    // =============================================================================
+    // MODAL
+    // =============================================================================
+    function openReviewModal() {
+      if (!wallet) {
+        showToast('Please connect your wallet first', 'error');
+        return;
+      }
+      if (remaining <= 0) {
+        showToast('No reviews remaining today', 'error');
+        return;
+      }
+      document.getElementById('reviewModal').classList.add('open');
+    }
+
+    function closeReviewModal() {
+      document.getElementById('reviewModal').classList.remove('open');
+    }
+
+    document.getElementById('reviewModal').addEventListener('click', (e) => {
+      if (e.target.classList.contains('modal-overlay')) {
+        closeReviewModal();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeReviewModal();
+    });
+
+    // =============================================================================
+    // SUBMIT REVIEW
+    // =============================================================================
+    async function submitReview() {
+      const targetHandle = document.getElementById('targetHandle').value.trim();
+      const comment = document.getElementById('reviewComment').value.trim();
+
+      if (!targetHandle) {
+        showToast('Please enter a handle', 'error');
+        return;
+      }
+
+      if (ratings.overall === 0) {
+        showToast('Please select an overall rating', 'error');
+        return;
+      }
+
+      const submitBtn = document.querySelector('.modal-body .btn-accent');
+      submitBtn.textContent = 'Submitting...';
+      submitBtn.disabled = true;
+
+      try {
+        const res = await fetch(`${API_URL}/review`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            wallet,
+            targetHandle: targetHandle.replace('@', ''),
+            starRating: ratings.overall,
+            reliability: ratings.reliability || null,
+            communication: ratings.communication || null,
+            quality: ratings.quality || null,
+            comment: comment || null
+          })
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          showToast(`Review submitted! Weight: ${(data.review.weight * 100).toFixed(0)}%`, 'success');
+          closeReviewModal();
+          remaining = data.remaining;
+          document.getElementById('remainingDisplay').textContent = remaining;
+          
+          // Refresh data
+          loadTopTargets();
+
+          // Reset form
+          document.getElementById('targetHandle').value = '';
+          document.getElementById('reviewComment').value = '';
+          ratings = { overall: 0, reliability: 0, communication: 0, quality: 0 };
+          document.querySelectorAll('.star').forEach(s => {
+            s.textContent = '☆';
+            s.classList.remove('filled');
+          });
+        } else {
+          showToast(data.error || 'Failed to submit', 'error');
+        }
+      } catch (e) {
+        console.error('Submit error:', e);
+        showToast('Network error', 'error');
+      }
+
+      submitBtn.textContent = 'Submit Review';
+      submitBtn.disabled = false;
+    }
+
+    // =============================================================================
+    // LOAD DATA
+    // =============================================================================
+    async function loadTopTargets() {
+      try {
+        const res = await fetch(`${API_URL}/top?limit=6&minReviews=1`);
+        const data = await res.json();
+
+        const container = document.getElementById('topTargets');
+
+        if (data.targets && data.targets.length > 0) {
+          container.innerHTML = data.targets.map(t => `
+            <div class="target-card" onclick="viewTarget('${t.handle}')">
+              <div class="target-header">
+                <div class="target-info">
+                  <div class="target-avatar">${t.handle.slice(0, 2).toUpperCase()}</div>
+                  <div>
+                    <div class="target-name">@${t.handle}</div>
+                    <div class="target-handle">Twitter/X</div>
+                  </div>
+                </div>
+                <div class="target-rating">
+                  <div class="rating-value">${parseFloat(t.weightedRating).toFixed(1)}</div>
+                  <div class="rating-count">${t.totalReviews} review${t.totalReviews !== 1 ? 's' : ''}</div>
+                </div>
+              </div>
+              <div class="target-stats">
+                <div class="target-stat">
+                  <div class="target-stat-value">${'⭐'.repeat(Math.round(parseFloat(t.weightedRating)))}</div>
+                  <div class="target-stat-label">Rating</div>
+                </div>
+                <div class="target-stat">
+                  <div class="target-stat-value">${t.totalReviews}</div>
+                  <div class="target-stat-label">Reviews</div>
+                </div>
+                <div class="target-stat">
+                  <div class="target-stat-value">${parseFloat(t.avgSentiment) >= 0 ? '😊' : '😐'}</div>
+                  <div class="target-stat-label">Sentiment</div>
+                </div>
+              </div>
+            </div>
+          `).join('');
+
+          // Update stats
+          document.getElementById('statTargets').textContent = data.targets.length;
+        } else {
+          container.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon">📝</div>
+              <h3>No reviews yet</h3>
+              <p>Be the first to review a project!</p>
+            </div>
+          `;
+        }
+      } catch (e) {
+        console.error('Failed to load targets:', e);
+      }
+    }
+
+    async function loadStats() {
+      // Stats would come from a dedicated endpoint
+      // For now, derived from top targets
+    }
+
+    function viewTarget(handle) {
+      // Could open a detail modal or navigate
+      window.location.href = `?handle=${handle}`;
+    }
+
+    // =============================================================================
+    // SEARCH
+    // =============================================================================
+    document.getElementById('searchInput').addEventListener('keypress', async (e) => {
+      if (e.key === 'Enter') {
+        const query = e.target.value.trim().replace('@', '');
+        if (query.length >= 2) {
+          // Search and show results
+          try {
+            const res = await fetch(`${API_URL}/target/${query}`);
+            const data = await res.json();
+
+            if (data.found) {
+              showToast(`@${query}: ${data.weightedRating}/5 (${data.totalReviews} reviews)`, 'success');
+            } else {
+              showToast(`@${query} has no reviews yet`, 'info');
+            }
+          } catch (e) {
+            showToast('Search failed', 'error');
+          }
+        }
+      }
+    });
+
+    // =============================================================================
+    // TOAST NOTIFICATIONS
+    // =============================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100%)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // =============================================================================
+    // URL PARAMS
+    // =============================================================================
+    function handleUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const handle = params.get('handle');
+
+      if (handle) {
+        document.getElementById('searchInput').value = '@' + handle;
+        // Could auto-load reviews for this handle
+      }
+    }
+
+    // =============================================================================
+    // INITIALIZE
+    // =============================================================================
+    initPrivy();
+    loadTopTargets();
+    handleUrlParams();
+  </script>
+</body>
+</html>
